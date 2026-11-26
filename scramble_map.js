@@ -29,8 +29,8 @@ class ScrambleMap {
     this.task_actions = []
 
     // this.background = this.task_group.asset_url // this.task_group.pan_asset_url ? this.task_group.pan_asset_url : this.task_group.asset_url
-    this.background = this.task_group.pan_asset_url ? this.task_group.pan_asset_url : this.task_group.asset_url
-    //this.panzoom_background = this.task_group.pan_asset_url ? this.task_group.pan_asset_url : this.task_group.asset_url
+    this.background = this.task_group.asset_url
+    this.panzoom_background = this.task_group.pan_asset_url ? this.task_group.pan_asset_url : this.task_group.asset_url
     console.log(this.panzoom_background)
     for (const task of this.task_map) {
       if (task.embedded && task.embedded_svg) {
@@ -71,7 +71,7 @@ class ScrambleMap {
     this.overmap = new OverMap({
       parent: this.parent_id,
       background: this.background, 
-      // panzoom_background: this.panzoom_background, 
+      panzoom_background: this.panzoom_background, 
       svg_base: this.task_group.embedded_svg,
       svg_elements: this.task_svgs,
       svg_actions: this.task_actions,

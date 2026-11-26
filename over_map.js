@@ -19,6 +19,8 @@ class OverMap {
       svg_view_box: null,
       svg_elements: [],
       svg_actions: [],
+      video: false, 
+      //video: true,
       panzoom_width:  null,
       panzoom_height: null,
       panzoom_fullscreen: false,
@@ -35,6 +37,7 @@ class OverMap {
     }
     this.parent = document.getElementById(this.cfg.parent)
     this.debug = this.cfg.debug_on
+    this.video_ids = []
     // this.pz_parent = document.getElementById(this.cfg.parent)
 
     let rect = this.parent.getBoundingClientRect()
@@ -100,7 +103,17 @@ class OverMap {
     this.parent.style.cursor = 'auto';
     let pz_e = this.htmlToNode(`<div id="${this.parent.id}-pz" style="visibility:hidden;min-width:${this.base_width}px;width:${this.base_width}px;height:${this.base_height}px;display: flex;" class="panzoom_static_container"></div>`);
     this.panzoom_elem = pz_e
-    let pz_bckgr = this.htmlToNode(`<img id="${this.parent.id}-pz-bckgr" src="${this.cfg.background}" style="width:auto;height:100%;position: relative;"/>`)
+    let pz_bckgr = null
+    if (this.cfg.video) {
+      pz_bckgr = this.htmlToNode(`
+        <video id="${this.parent.id}-pz-bckgr" muted loop autoplay playsinline poster="${this.cfg.background}" style="width:inherit;height:inherit;position: relative;">
+        <source src="${this.cfg.panzoom_background}"/>
+        </video>`
+      )
+      this.video_ids.push(`${this.parent.id}-pz-bckgr`)
+    } else {
+      pz_bckgr = this.htmlToNode(`<img id="${this.parent.id}-pz-bckgr" src="${this.cfg.background}" style="width:inherit;height:inherit;position: relative;"/>`)
+    }
     this.back_elem = pz_bckgr
     let pz_svg = null
     if (!this.cfg.svg_base) {
@@ -145,6 +158,9 @@ class OverMap {
           loading.remove()
         }
         this.panzoom_elem.style.visibility = 'visible'
+        this.video_ids.forEach(vid_id => {
+          document.getElementById(vid_id).play();
+        })
         if (this.cfg.launch_mode == 'static') this.staticClickLaunch();
         else if (this.cfg.launch_mode == 'icon') this.iconClickLaunch();
       }.bind(this),diff)
@@ -227,14 +243,14 @@ class OverMap {
     this.back_elem.src = this.cfg.panzoom_background
 
     this.panzoom = Panzoom(elem,{
-      maxScale: 10,
+      maxScale: 9,
       minScale: 1,
       startScale: 1,
       // panOnlyWhenZoomed: true,
       contain: 'outside',
       excludeClass: 'panzoom-exclude',
-      canvas: true,
-      roundPixels: true,
+      canvas: false,
+      roundPixels: false,
       startX: 0,
       startY: 0,
     })
@@ -301,7 +317,7 @@ class OverMap {
     }
 
     this.pz_modal = this.htmlToNode(`<div id="${this.parent.id}-pz-modal" class="full-screen-panzoom_container panzoom_modal_container" style="${pz_style}"></div>`);
-    this.pz_modal.addEventListener('contextmenu', event => event.preventDefault());
+    //this.pz_modal.addEventListener('contextmenu', event => event.preventDefault());
     this.panzoom_modal_elem = this.panzoom_elem.cloneNode(true)
     this.panzoom_elem.remove()
     document.body.appendChild(this.pz_modal)
